@@ -1,0 +1,993 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Northgate Office Services - Client requests</title>
+<style>
+:root{
+  --accent:#0f766e; --accent-dark:#0b5a54; --on-accent:#fff;
+  --bg:#f6f7f8; --card:#fff; --ink:#1c2730; --muted:#55626d; --line:#d9dee2; --field:#7d8993;
+  --bar:#64748b; --track:#e9edf0; --bad:#b42318; --bad-bg:#fdeceb; --warn-bg:#fff6dd; --warn-line:#d9b344;
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html{color-scheme:light;scrollbar-gutter:stable;-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+body:has(dialog[open]){overflow:hidden}
+h1,h2,h3,p{margin:0}
+h1{font-size:1.6rem;line-height:1.25;font-weight:650}
+h2{font-size:1.1rem;line-height:1.35;font-weight:650}
+h1,h2,h3,p,li,dd,td,button{overflow-wrap:anywhere}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #1c2730;outline-offset:2px}
+h1:focus,h2:focus{outline:none}
+.nowrap{white-space:nowrap;overflow-wrap:normal}
+.muted{color:var(--muted)}
+.small{font-size:.875rem}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.btn{min-height:44px;padding:9px 16px;border:1px solid var(--field);border-radius:8px;background:#fff;font-weight:550;cursor:pointer}
+.btn:hover{background:#eef1f3}
+.btn.main{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+.btn.main:hover{background:var(--accent-dark)}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn.danger:hover{background:var(--bad-bg)}
+.btn:disabled{background:#e6e9eb;border-color:#c9cfd4;color:#66717a;cursor:not-allowed}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+header.top{background:#fff;border-bottom:1px solid var(--line)}
+.top-in{max-width:1240px;margin:auto;padding:14px 24px 0;display:flex;flex-wrap:wrap;gap:4px 32px;align-items:flex-end;justify-content:space-between}
+.brand{padding-bottom:12px;display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;font-weight:650;font-size:1.05rem}
+.tag{font-size:.8rem;font-weight:600;padding:2px 9px;border:1px solid var(--warn-line);background:var(--warn-bg);border-radius:99px;white-space:nowrap}
+nav{display:flex;gap:4px}
+nav a{padding:10px 14px 9px;text-decoration:none;color:var(--muted);font-weight:550;border-bottom:3px solid transparent;border-radius:6px 6px 0 0}
+nav a:hover{color:var(--ink)}
+nav a[aria-current]{color:var(--accent);border-color:var(--accent)}
+main{max-width:1240px;margin:auto;padding:32px 24px 72px}
+.head{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:24px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:22px}
+
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.num{display:flex;flex-direction:column;justify-content:flex-start;text-align:left;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px 20px;cursor:pointer}
+.num:hover,.stage-bar:hover{border-color:var(--field);background:#fbfcfc}
+.num span{display:block}
+.num .n{font-size:2.3rem;line-height:1.2;font-weight:650;font-variant-numeric:tabular-nums}
+.num .l{font-weight:600}
+.num.bad .n{color:var(--bad)}
+.bars{display:grid;gap:6px;margin-top:12px}
+.stage-bar{display:grid;grid-template-columns:150px 1fr 48px;gap:14px;align-items:center;min-height:44px;padding:6px 10px;border:1px solid transparent;border-radius:8px;background:none;text-align:left;cursor:pointer}
+.track{height:14px;background:var(--track);border-radius:4px;overflow:hidden}
+.fill{display:block;height:100%;background:var(--bar);border-radius:4px}
+.stage-bar b{text-align:right;font-variant-numeric:tabular-nums}
+
+label,.label{display:block;font-weight:600;font-size:.9rem;margin-bottom:5px}
+input,select,textarea{width:100%;min-height:44px;padding:9px 11px;border:1px solid var(--field);border-radius:8px;background:#fff}
+input[type=file]{padding:8px}
+textarea{resize:vertical;min-height:84px;display:block}
+[aria-invalid=true]{border-color:var(--bad);box-shadow:0 0 0 1px var(--bad)}
+.err{color:var(--bad);font-size:.9rem;font-weight:550;margin-top:4px}
+.err:empty{display:none}
+.tools{display:grid;grid-template-columns:minmax(220px,1fr) 190px 190px auto;gap:12px;align-items:end;margin-bottom:14px}
+.sortbar{display:none}
+.countline{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between;margin:0 0 12px;min-height:44px}
+.chip{min-height:36px;padding:5px 13px;border:1px solid var(--field);border-radius:99px;background:#fff;font-size:.9rem;font-weight:550;cursor:pointer}
+.chip:hover{background:#eef1f3}
+
+.tablewrap{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+table.list{width:100%;border-collapse:collapse;font-size:.94rem}
+.list th{text-align:left;background:#f0f3f5;border-bottom:1px solid var(--line);padding:0}
+.list th button{width:100%;min-height:44px;padding:8px 12px;border:0;background:none;text-align:left;font-weight:600;font-size:.86rem;white-space:nowrap;cursor:pointer}
+.list th button:hover{background:#e4e9ec}
+.list th button:focus-visible{outline-offset:-3px}
+.list td{padding:12px;border-bottom:1px solid var(--line);vertical-align:top}
+.list tr:last-child td{border-bottom:0}
+.list tbody tr{cursor:pointer}
+.list tbody tr:hover{background:#f7f9fa}
+.list .amt,.list th.amt button{text-align:right;font-variant-numeric:tabular-nums}
+.w1{min-width:150px}.w2{min-width:100px}
+.open{border:0;background:none;padding:0;text-align:left;font-weight:600;cursor:pointer;text-decoration:underline;text-decoration-color:#aab4bc;text-underline-offset:3px}
+.overdue{color:var(--bad);font-weight:650}
+.stage{white-space:nowrap}
+.rcards{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:12px}
+.rcards li{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px;cursor:pointer}
+.rcards .line{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 14px;font-size:.94rem}
+.rcards .open{font-size:1.02rem;margin:4px 0 8px}
+.empty{padding:44px 20px;text-align:center;background:#fff;border:1px solid var(--line);border-radius:12px}
+.empty .row{justify-content:center;margin-top:14px}
+
+dialog{border:0;padding:0;color:inherit;background:#fff;max-width:none;max-height:none}
+dialog::backdrop{background:rgba(20,30,38,.45)}
+dialog.panel[open]{display:flex;flex-direction:column;position:fixed;inset:0 0 0 auto;width:min(560px,100%);height:100vh;height:100dvh;margin:0}
+.dhead{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:16px 22px;border-bottom:1px solid var(--line)}
+.dbody{flex:1;overflow:auto;padding:22px;min-height:0}
+.dfoot{display:flex;flex-wrap:wrap;gap:10px;padding:14px 22px;border-top:1px solid var(--line);background:#fff}
+.dfoot .push{margin-left:auto}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px 16px}
+.fgrid .full{grid-column:1/-1}
+.history{margin-top:30px;padding-top:22px;border-top:1px solid var(--line)}
+.history ol{list-style:none;margin:12px 0 0;padding:0;display:grid;gap:12px}
+.history li{padding-left:14px;border-left:3px solid var(--line)}
+.history li span{display:block}
+dialog.ask{width:min(460px,calc(100% - 32px));margin:auto;border-radius:14px;padding:24px;max-height:calc(100% - 32px);overflow:auto}
+.ask p{margin:10px 0 22px;white-space:pre-line}
+.ask .row{justify-content:flex-end}
+dialog.letter[open]{display:flex;flex-direction:column;width:min(900px,100%);height:100vh;height:100dvh;margin:auto;background:var(--bg)}
+.letter .dhead{background:#fff}
+.ltools{display:grid;gap:12px;margin-bottom:18px}
+.ltools .pick{max-width:380px}
+.note{background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:10px;padding:14px 16px}
+.note .btn{margin-top:10px}
+.paper{background:#fff;border:1px solid var(--line);box-shadow:0 2px 10px rgba(20,30,38,.08);padding:clamp(22px,7vw,68px);min-height:560px}
+.lh{font-size:1.3rem;font-weight:700;padding-bottom:12px;margin-bottom:28px;border-bottom:2px solid var(--ink);overflow-wrap:anywhere}
+.lt{white-space:pre-wrap;overflow-wrap:anywhere}
+.gap{background:#ffe9a8;color:#5c2b00;font-weight:600;padding:0 4px;border-radius:3px}
+
+.two{display:grid;grid-template-columns:270px 1fr;gap:20px;align-items:start}
+.tlist{list-style:none;margin:10px 0 14px;padding:0;display:grid;gap:6px}
+.tlist button{width:100%;min-height:44px;text-align:left;padding:9px 12px;border:1px solid transparent;border-radius:8px;background:none;cursor:pointer}
+.tlist button:hover{background:#f0f3f5}
+.tlist button[aria-current]{background:#e9edf0;border-color:var(--field);font-weight:600}
+.stack{display:grid;gap:18px}
+#tplBody{min-height:380px;line-height:1.55}
+.fields{display:flex;flex-wrap:wrap;gap:8px}
+.set{display:grid;gap:20px;max-width:760px}
+.set .box>*+*{margin-top:12px}
+
+.notice{position:fixed;left:50%;transform:translateX(-50%);bottom:18px;z-index:50;width:max-content;max-width:min(680px,calc(100% - 24px));border-radius:10px;padding:12px 16px;box-shadow:0 6px 24px rgba(20,30,38,.25)}
+#toast{background:#1c2730;color:#fff;pointer-events:none}
+dialog>#toast{bottom:92px}
+dialog>#alertbar{position:static;transform:none;width:auto;max-width:none;margin:12px;flex:none}
+#alertbar{background:var(--bad-bg);border:2px solid var(--bad);display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+#alertbar p{flex:1 1 260px}
+#alertbar:not([hidden])~#toast{bottom:150px}
+
+@media (max-width:999px){
+  .cards{grid-template-columns:1fr 1fr}
+  .tools{grid-template-columns:1fr 1fr}
+  .tools .wide{grid-column:1/-1}
+  .sortbar{display:grid;grid-template-columns:1fr auto;gap:12px;align-items:end;grid-column:1/-1}
+  .two{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .top-in{padding:12px 16px 0}
+  nav{width:100%}
+  nav a{flex:1 1 auto;text-align:center;padding:10px 4px 9px;font-size:.92rem}
+  main{padding:22px 16px 72px}
+  .cards{gap:10px}
+  .num{padding:14px}
+  .num .n{font-size:1.9rem}
+  .box{padding:16px}
+  .stage-bar{grid-template-columns:118px 1fr 30px;gap:8px;padding:6px 4px}
+  dialog.panel[open]{width:100%}
+  .dhead,.dbody,.dfoot{padding-left:16px;padding-right:16px}
+  .dfoot{gap:8px}.dfoot .btn{padding-left:12px;padding-right:12px}
+}
+@media (max-width:430px){.fgrid{grid-template-columns:1fr} dialog>#toast{bottom:150px}}
+@media (prefers-reduced-motion:no-preference){.fill{transition:width .25s}}
+
+#print{display:none}
+#print table{width:100%;border-collapse:collapse}
+#print td{padding:0 22mm}
+#print .sp{height:20mm}
+@media print{
+  body.letter-mode{background:#fff;overflow:visible!important}
+  body.letter-mode>*:not(#print){display:none!important}
+  body.letter-mode #print{display:block;color:#000;font-size:11.5pt}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <div class="brand"><span id="company"></span><span id="sampleTag" class="tag" hidden>Sample data</span></div>
+    <nav aria-label="Main">
+      <a href="#dashboard">Dashboard</a><a href="#records">Requests</a><a href="#letters">Letters</a><a href="#settings">Settings</a>
+    </nav>
+  </div>
+</header>
+<main id="view"></main>
+<noscript><p>This page needs JavaScript turned on.</p></noscript>
+
+<dialog id="panel" class="panel" aria-labelledby="panelTitle"></dialog>
+<dialog id="letter" class="letter" aria-labelledby="letterTitle"></dialog>
+<dialog id="ask" class="ask" role="alertdialog" aria-labelledby="askTitle" aria-describedby="askText"></dialog>
+
+<div id="alertbar" class="notice" role="alert" hidden></div>
+<div id="toast" class="notice" role="status" hidden></div>
+<div id="print"></div>
+
+<script>
+'use strict';
+/* ---------- Your details ---------- */
+const COMPANY = 'Northgate Office Services';
+const ITEM = 'client request', ITEMS = 'client requests';
+const STAGES = ['New', 'In review', 'Waiting on client', 'Approved', 'Closed'];   // the last one means finished
+const DONE = STAGES[STAGES.length - 1];
+const KEY = 'northgate-office-tracker-v1';
+
+const STARTER_TEMPLATES = [
+  {name: 'Acknowledgment', body:
+`{{today}}
+
+{{contact}}
+{{address}}
+
+Reference: {{reference}}
+Subject: {{title}}
+
+Dear {{contact}},
+
+Thank you for your request. We have received it and recorded it under the reference above.
+
+{{person_in_charge}} is looking after your request and will contact you if we need anything further. Our target date for completing it is {{due_date}}.
+
+Please quote the reference whenever you contact us.
+
+Yours sincerely,
+
+{{person_in_charge}}
+{{company}}`},
+  {name: 'Request for missing documents', body:
+`{{today}}
+
+{{contact}}
+{{address}}
+
+Reference: {{reference}}
+Subject: {{title}}
+
+Dear {{contact}},
+
+We are working on your request, but some of the supporting documents we need have not reached us yet.
+
+{{person_in_charge}} can confirm exactly which documents are outstanding. Our target date for this request is {{due_date}}, so we would be grateful to receive them as soon as possible. If you have already sent them, please accept our thanks and disregard this letter.
+
+Please quote the reference above when you reply.
+
+Yours sincerely,
+
+{{person_in_charge}}
+{{company}}`},
+  {name: 'Completion notice', body:
+`{{today}}
+
+{{contact}}
+{{address}}
+
+Reference: {{reference}}
+Subject: {{title}}
+
+Dear {{contact}},
+
+We are pleased to let you know that your request is now complete. You do not need to do anything further.
+
+If you have any questions, please contact {{person_in_charge}} and quote the reference above.
+
+Thank you for choosing {{company}}.
+
+Yours sincerely,
+
+{{person_in_charge}}
+{{company}}`}
+];
+
+/* ---------- Small helpers ---------- */
+const $ = (s, root = document) => root.querySelector(s);
+// Builds elements. Strings always become text nodes, so typed text can never turn into HTML.
+function h(tag, props, ...kids) {
+  const el = document.createElement(tag);
+  for (const kid of kids.flat()) if (kid != null && kid !== false) el.append(kid);
+  for (const [k, v] of Object.entries(props || {})) {
+    if (v == null || v === false) continue;
+    if (k === 'class') el.className = v;
+    else if (k === 'value') el.value = v;
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2), v);
+    else el.setAttribute(k, v === true ? '' : v);
+  }
+  return el;
+}
+const cap = s => s[0].toUpperCase() + s.slice(1);
+const plural = (n, one, many) => n + ' ' + (n === 1 ? one : many);
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 10);
+const nw = text => h('span', {class: 'nowrap'}, text);
+
+/* ---------- Dates: always local calendar days, held as YYYY-MM-DD ---------- */
+const pad = (n, w = 2) => String(n).padStart(w, '0');
+const ymd = d => pad(d.getFullYear(), 4) + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const today = () => ymd(new Date());
+function addDays(n) { const d = new Date(); return ymd(new Date(d.getFullYear(), d.getMonth(), d.getDate() + n)); }
+function localDate(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+const isDay = s => typeof s === 'string' && /^\d{4}-\d\d-\d\d$/.test(s) && s >= '1900-01-01' && ymd(localDate(s)) === s;
+const showDay = s => s ? localDate(s).toLocaleDateString(undefined, {day: 'numeric', month: 'short', year: 'numeric'}) : '';
+const longDay = s => s ? localDate(s).toLocaleDateString(undefined, {day: 'numeric', month: 'long', year: 'numeric'}) : '';
+const showTime = iso => new Date(iso).toLocaleString(undefined, {day: 'numeric', month: 'short', year: 'numeric', hour: 'numeric', minute: '2-digit'});
+const showAmount = n => n == null ? '' : n.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2});
+
+const isDone = r => r.stage === DONE;
+const isOverdue = r => !isDone(r) && !!r.due && r.due < today();
+const QUICK = {
+  open: {label: 'Open', test: r => !isDone(r)},
+  overdue: {label: 'Overdue', test: isOverdue},
+  week: {label: 'Due in 7 days', test: r => !isDone(r) && !!r.due && r.due >= today() && r.due <= addDays(7)},
+  finished: {label: 'Finished', test: isDone}
+};
+
+/* ---------- Data ---------- */
+let state;
+let saveFailed = false;
+
+function nextRef(year) {
+  const n = (state.counters[year] || 0) + 1;
+  state.counters[year] = n;
+  return pad(year, 4) + '-' + pad(n, 4);
+}
+const starterTemplates = () => STARTER_TEMPLATES.map(t => ({id: newId(), name: t.name, body: t.body}));
+
+function sampleState() {
+  state = {records: [], templates: starterTemplates(), counters: {}};
+  // title, contact, address, person, stage, due (days from today), created (days ago), amount, notes
+  const rows = [
+    ['Archive storage for old files', 'Orla Finch', '3 Example Street\nSampletown', 'Tessa Brook', 4, -15, 40, 480, 'Boxes collected and labelled.'],
+    ['Meeting room booking setup', 'Hugo Larkspur', '18 Sample Road\nExampleville', 'Milo Hart', 4, -6, 32, 325, ''],
+    ['Lease document review', 'Priya Samplewood', '42 Placeholder Lane\nSampletown', 'Tessa Brook', 2, -9, 28, 1250, 'Waiting for signed page 4.'],
+    ['Office move quotation', 'Bruno Testerly', '7 Demo Avenue\nExampleville', 'Milo Hart', 1, -4, 21, 3600, 'Two floors, about 30 desks.'],
+    ['Supplier account change', 'Wren Mockford', '55 Example Court\nSampletown', 'Ada Quill', 3, -2, 18, 210.5, ''],
+    ['Reception cover for two weeks', 'Felix Dummond', '9 Specimen Way\nExampleville', 'Ada Quill', 1, 1, 12, 1980, ''],
+    ['Replacement access cards', 'Lina Exampleton', '', 'Tessa Brook', 0, 3, 6, 145, 'Address still to be confirmed.'],
+    ['Insurance certificate copies', 'Otto Fableman', '21 Sample Mews\nSampletown', 'Milo Hart', 2, 5, 10, null, 'Client to send policy number.'],
+    ['New starter paperwork pack', 'Greta Inkwell', '60 Demo Terrace\nExampleville', 'Ada Quill', 0, 10, 4, 260, ''],
+    ['Mail forwarding service', 'Jonas Penhallow', '14 Placeholder Square\nSampletown', 'Tessa Brook', 1, 14, 9, 90, 'Start on the first of the month.'],
+    ['Quarterly filing support', 'Maribel Notreal', '2 Specimen Gardens\nExampleville', 'Milo Hart', 0, 21, 2, 720, ''],
+    ['Furniture order and delivery', 'Caspian Moot', '33 Example Parade\nSampletown', 'Ada Quill', 3, 30, 16, 5400, 'Delivery slot agreed.']
+  ];
+  const now = Date.now(), day = 864e5;
+  for (const [title, contact, address, person, stage, due, ago, amount, notes] of rows) {
+    const at = i => new Date(now - ago * day + i * ago * day / (stage + 1));
+    const history = [{at: at(0).toISOString(), type: 'created'}];
+    for (let i = 1; i <= stage; i++) history.push({at: at(i).toISOString(), type: 'stage', from: STAGES[i - 1], to: STAGES[i]});
+    state.records.push({id: newId(), ref: nextRef(at(0).getFullYear()), title, contact, address, person,
+      stage: STAGES[stage], due: addDays(due), amount, notes, history, sample: true});
+  }
+}
+
+// Checks data from a file or from storage and rebuilds it field by field. Throws a readable message if it is wrong.
+function checkData(d) {
+  const bad = m => { throw new Error(m); };
+  const text = (v, what) => typeof v === 'string' ? v : v == null ? '' : bad(what + ' is not text');
+  if (!d || typeof d !== 'object' || d.app !== KEY) bad('it is not a backup made by this tracker');
+  if (!Array.isArray(d.records) || !Array.isArray(d.templates)) bad('its records or templates are missing');
+  const out = {records: [], templates: [], counters: {}}, ids = new Set(), refs = new Set();
+  const id = v => { const x = typeof v === 'string' && v && !ids.has(v) ? v : newId(); ids.add(x); return x; };
+  for (const [y, n] of Object.entries(d.counters || {})) if (/^\d{4}$/.test(y) && Number.isSafeInteger(n) && n > 0) out.counters[y] = n;
+  d.records.forEach((r, i) => {
+    const w = 'record ' + (i + 1);
+    if (!r || typeof r !== 'object') bad(w + ' is damaged');
+    if (typeof r.ref !== 'string' || !/^\d{4}-\d{4,9}$/.test(r.ref)) bad(w + ' has no valid reference number');
+    if (refs.has(r.ref)) bad('reference ' + r.ref + ' appears twice');
+    refs.add(r.ref);
+    const title = text(r.title, w + ': title').trim(), contact = text(r.contact, w + ': contact name').trim();
+    if (!title || !contact) bad(w + ' has no title or contact name');
+    if (!STAGES.includes(r.stage)) bad(w + ' has an unknown stage');
+    if (r.due && !isDay(r.due)) bad(w + ' has an invalid due date');
+    if (r.amount != null && !(typeof r.amount === 'number' && r.amount >= 0 && r.amount < 1e12)) bad(w + ' has an invalid amount');
+    if (!Array.isArray(r.history)) bad(w + ' has no history');
+    const history = r.history.map(e => {
+      if (!e || typeof e.at !== 'string' || isNaN(Date.parse(e.at))) bad(w + ' has a damaged history');
+      if (e.type === 'created') return {at: e.at, type: 'created'};
+      if (e.type === 'letter') return {at: e.at, type: 'letter', name: text(e.name, w + ': letter name')};
+      if (e.type === 'stage') return {at: e.at, type: 'stage', from: text(e.from, w), to: text(e.to, w)};
+      if (e.type === 'due' && [e.from, e.to].every(x => !x || isDay(x))) return {at: e.at, type: 'due', from: e.from || '', to: e.to || ''};
+      bad(w + ' has a damaged history');
+    });
+    const [y, n] = r.ref.split('-');
+    out.counters[y] = Math.max(out.counters[y] || 0, Number(n));   // so a number is never used again
+    out.records.push({id: id(r.id), ref: r.ref, title, contact, address: text(r.address, w + ': address'), person: text(r.person, w + ': person in charge').trim(),
+      stage: r.stage, due: r.due || '', amount: r.amount ?? null, notes: text(r.notes, w + ': notes'), history, sample: r.sample === true});
+  });
+  d.templates.forEach((t, i) => {
+    if (!t || typeof t.name !== 'string' || !t.name.trim() || typeof t.body !== 'string') bad('letter template ' + (i + 1) + ' is damaged');
+    out.templates.push({id: id(t.id), name: t.name.trim(), body: t.body});
+  });
+  return out;
+}
+const pack = extra => ({app: KEY, version: 1, ...extra, counters: state.counters, records: state.records, templates: state.templates});
+
+function save() {
+  try {
+    localStorage.setItem(KEY, JSON.stringify(pack()));
+    if (saveFailed) { saveFailed = false; hideAlert(); toast('Everything is saved again.'); }
+  } catch (e) {
+    saveFailed = true;
+    showAlert('Your latest changes could not be saved in this browser. They are still on screen. Keep this page open and download a backup now.',
+      [['Try again', save], ['Back up now', backUp]]);
+  }
+  $('#sampleTag').hidden = !state.records.some(r => r.sample);
+  return !saveFailed;
+}
+function load() {
+  let raw = null;
+  try { raw = localStorage.getItem(KEY); } catch (e) { /* save() below will report it */ }
+  if (raw === null) { sampleState(); save(); return; }
+  try { state = checkData(JSON.parse(raw)); }
+  catch (e) {
+    let kept = false;
+    try { localStorage.setItem(KEY + '-damaged', raw); kept = true; } catch (e2) { /* told below */ }
+    state = {records: [], templates: starterTemplates(), counters: {}};
+    showAlert('Your saved records could not be read. ' + (kept ? 'A copy of the damaged data was kept in this browser. ' : '') +
+      'Restore your latest backup from Settings before adding anything new.', [['Close', hideAlert]]);
+  }
+  $('#sampleTag').hidden = !state.records.some(r => r.sample);
+}
+
+/* ---------- Messages ---------- */
+let toastTimer;
+function toast(msg) {
+  const t = $('#toast'); t.hidden = false; t.textContent = msg;
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => { t.hidden = true; }, 5000);
+}
+function showAlert(msg, buttons) {
+  const a = $('#alertbar');
+  a.replaceChildren(h('p', null, msg), ...buttons.map(([l, f]) => h('button', {type: 'button', class: 'btn', onclick: f}, l)));
+  a.hidden = false;
+}
+function hideAlert() { $('#alertbar').hidden = true; }
+
+/* ---------- Dialogs: one Escape closes the top one ---------- */
+const openDialogs = [];
+// Messages move into the top dialog, otherwise an open dialog would cover and disable them.
+function hostMessages() {
+  const top = openDialogs.at(-1), host = top ? top.el : document.body;
+  host.append($('#alertbar'), $('#toast'));
+}
+function openDialog(el, onEscape) {
+  openDialogs.push({el, onEscape}); el.showModal(); hostMessages();
+}
+function closeDialog(el) {
+  const i = openDialogs.findIndex(d => d.el === el);
+  if (i < 0) return;
+  openDialogs.splice(i, 1); hostMessages(); el.close();
+}
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || e.isComposing || !openDialogs.length) return;
+  e.preventDefault(); if (!e.repeat) openDialogs.at(-1).onEscape();
+});
+for (const el of document.querySelectorAll('dialog')) {
+  el.addEventListener('cancel', e => { if (e.target !== el) return; e.preventDefault(); openDialogs.at(-1)?.onEscape(); });
+  // Some phones can force a dialog shut with the Back button: bring it back and ask properly.
+  el.addEventListener('close', () => {
+    const d = openDialogs.find(x => x.el === el);
+    if (d && !el.open) { el.showModal(); d.onEscape(); }
+  });
+}
+// Replaces a dialog's content but keeps the message bars if they are inside it.
+function fillDialog(el, ...kids) {
+  const keep = [$('#alertbar'), $('#toast')].filter(x => x.parentNode === el);
+  el.replaceChildren(...kids, ...keep);
+}
+function ask({title, text, ok, danger, cancel = 'Cancel'}) {
+  return new Promise(resolve => {
+    const el = $('#ask'), done = v => { closeDialog(el); resolve(v); };
+    const no = h('button', {type: 'button', class: 'btn', onclick: () => done(false)}, cancel);
+    fillDialog(el, h('h2', {id: 'askTitle'}, title), h('p', {id: 'askText'}, text),
+      h('div', {class: 'row'}, no, h('button', {type: 'button', class: 'btn ' + (danger ? 'danger' : 'main'), onclick: () => done(true)}, ok)));
+    openDialog(el, () => done(false));
+    no.focus();
+  });
+}
+
+/* ---------- Screens ---------- */
+const VIEWS = {dashboard: viewDashboard, records: viewRecords, letters: viewLetters, settings: viewSettings};
+let view = '';
+function show(name, focus) {
+  view = VIEWS[name] ? name : 'dashboard';
+  for (const a of document.querySelectorAll('nav a')) {
+    if (a.hash === '#' + view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+  }
+  $('#view').replaceChildren(...VIEWS[view]());
+  if (view === 'records') updateList();
+  if (focus) { scrollTo(0, 0); $('#view h1').focus({preventScroll: true}); }
+}
+function go(name) {
+  if (location.hash !== '#' + name) location.hash = name;
+  show(name, true);
+}
+addEventListener('hashchange', () => { const n = location.hash.slice(1); if (n !== view) show(n, true); });
+function refresh() { if (view === 'records') { fillPeople(); updateList(); } else if (view === 'dashboard') show(view); else if (view === 'settings') show(view); }
+const heading = text => h('h1', {tabindex: '-1'}, text);
+const addButton = () => h('button', {type: 'button', class: 'btn main', 'data-add': true, onclick: () => openRecord(null)}, 'Add ' + ITEM);
+
+/* ---------- Dashboard ---------- */
+const NO_FILTER = {q: '', stage: '', person: '', quick: ''};
+let filter = {...NO_FILTER};
+let sort = {key: 'ref', dir: -1};
+
+function viewDashboard() {
+  const R = state.records, openList = f => { filter = {...NO_FILTER, ...f}; go('records'); };
+  const hints = {open: 'Not finished yet', overdue: 'Past the due date', week: 'Today to ' + showDay(addDays(7)), finished: 'Stage: ' + DONE};
+  const counts = STAGES.map(s => R.filter(r => r.stage === s).length), max = Math.max(1, ...counts);
+  return [
+    h('div', {class: 'head'}, heading('Dashboard'), addButton()),
+    h('div', {class: 'cards'}, Object.entries(QUICK).map(([k, q]) => {
+      const n = R.filter(q.test).length;
+      return h('button', {type: 'button', class: 'num' + (k === 'overdue' && n ? ' bad' : ''), 'data-quick': k, onclick: () => openList({quick: k})},
+        h('span', {class: 'l'}, q.label), ' ', h('span', {class: 'n'}, String(n)), ' ', h('span', {class: 'small muted'}, hints[k]));
+    })),
+    h('section', {class: 'box', 'aria-labelledby': 'byStage'},
+      h('h2', {id: 'byStage'}, cap(ITEMS) + ' by stage'),
+      h('div', {class: 'bars'}, STAGES.map((s, i) => {
+        const fill = h('span', {class: 'fill'}); fill.style.width = counts[i] / max * 100 + '%';
+        return h('button', {type: 'button', class: 'stage-bar', 'data-stage': s, onclick: () => openList({stage: s})},
+          h('span', null, s), h('span', {class: 'track', 'aria-hidden': 'true'}, fill), h('b', null, String(counts[i])));
+      })))
+  ];
+}
+
+/* ---------- List ---------- */
+const COLS = [
+  ['ref', 'Reference'], ['title', 'Title'], ['contact', 'Contact'], ['person', 'Person in charge'], ['stage', 'Stage'], ['due', 'Due date'], ['amount', 'Amount']
+];
+const narrow = matchMedia('(max-width:999px)');
+narrow.addEventListener('change', () => { if (view === 'records') updateList(); });
+
+function shownRecords() {
+  const words = filter.q.toLowerCase().split(/\s+/).filter(Boolean);
+  const list = state.records.filter(r => {
+    if (filter.quick && !QUICK[filter.quick].test(r)) return false;
+    if (filter.stage && r.stage !== filter.stage) return false;
+    if (filter.person && filter.person !== (r.person ? 'p:' + r.person : 'none')) return false;
+    const hay = [r.ref, r.title, r.contact, r.person].join('\n').toLowerCase();
+    return words.every(w => hay.includes(w));
+  });
+  const {key, dir} = sort;
+  const val = r => key === 'stage' ? STAGES.indexOf(r.stage) : r[key];
+  const cmp = (a, b) => typeof a === 'number' ? a - b : a.localeCompare(b, undefined, {numeric: true, sensitivity: 'base'});
+  return list.sort((a, b) => {
+    const x = val(a), y = val(b), ex = x == null || x === '', ey = y == null || y === '';
+    if (ex || ey) { if (ex !== ey) return ex ? 1 : -1; }    // blanks always go last
+    else { const c = cmp(x, y); if (c) return c * dir; }
+    return cmp(b.ref, a.ref);
+  });
+}
+function viewRecords() {
+  const set = k => e => { filter[k] = e.target.value; updateList(); };
+  const sortSel = h('select', {id: 'fSort', onchange: e => { sort = {key: e.target.value, dir: sort.dir}; updateList(); }}, COLS.map(([k, l]) => h('option', {value: k}, l)));
+  const out = [
+    h('div', {class: 'head'}, heading(cap(ITEMS)), addButton()),
+    h('div', {class: 'tools', role: 'search'},
+      h('div', {class: 'wide'}, h('label', {for: 'fQ'}, 'Search'),
+        h('input', {id: 'fQ', type: 'search', autocomplete: 'off', placeholder: 'Reference, title, contact, person', value: filter.q, oninput: set('q')})),
+      h('div', null, h('label', {for: 'fStage'}, 'Stage'),
+        h('select', {id: 'fStage', onchange: set('stage'), value: filter.stage}, h('option', {value: ''}, 'All stages'), STAGES.map(s => h('option', {value: s}, s)))),
+      h('div', null, h('label', {for: 'fPerson'}, 'Person in charge'), h('select', {id: 'fPerson', onchange: set('person')})),
+      h('button', {type: 'button', class: 'btn wide', id: 'fClear', onclick: clearFilters}, 'Clear filters'),
+      h('div', {class: 'sortbar'}, h('div', null, h('label', {for: 'fSort'}, 'Sort by'), sortSel),
+        h('button', {type: 'button', class: 'btn', id: 'fDir', onclick: () => { sort.dir *= -1; updateList(); }}))),
+    h('div', {class: 'countline'},
+      h('div', {class: 'row'}, h('p', {id: 'count', role: 'status'}),
+        h('button', {type: 'button', class: 'chip', id: 'quickChip', onclick: () => { filter.quick = ''; updateList(); $('#fQ').focus(); }})),
+      h('button', {type: 'button', class: 'btn', id: 'csv', onclick: exportCsv}, 'Export to CSV')),
+    h('div', {id: 'results'})
+  ];
+  fillPeople($('#fPerson', out[1]));
+  return out;
+}
+function fillPeople(sel = $('#fPerson')) {
+  const names = [...new Set(state.records.map(r => r.person).filter(Boolean))];
+  if (filter.person.startsWith('p:') && !names.includes(filter.person.slice(2))) names.push(filter.person.slice(2));
+  names.sort((a, b) => a.localeCompare(b));
+  sel.replaceChildren(h('option', {value: ''}, 'Everyone'), ...names.map(n => h('option', {value: 'p:' + n}, n)), h('option', {value: 'none'}, 'Not assigned'));
+  sel.value = filter.person;
+}
+function clearFilters() {
+  filter = {...NO_FILTER};
+  $('#fQ').value = ''; $('#fStage').value = ''; $('#fPerson').value = '';
+  updateList(); $('#fQ').focus();
+}
+function dueCell(r) {
+  if (!r.due) return h('span', {class: 'muted'}, 'No date');
+  return isOverdue(r) ? h('span', {class: 'overdue'}, h('span', {class: 'nowrap'}, showDay(r.due)), ' ', nw('Overdue')) : nw(showDay(r.due));
+}
+function updateList() {
+  const rows = shownRecords(), total = state.records.length;
+  $('#count').textContent = rows.length + ' of ' + total;
+  const chip = $('#quickChip');
+  chip.hidden = !filter.quick;
+  if (filter.quick) { chip.textContent = 'Showing: ' + QUICK[filter.quick].label + ' \u2715'; chip.setAttribute('aria-label', 'Showing ' + QUICK[filter.quick].label + ' only. Remove this filter'); }
+  $('#fClear').disabled = !Object.values(filter).some(Boolean);
+  $('#csv').disabled = !rows.length;
+  $('#fSort').value = sort.key;
+  $('#fDir').textContent = sort.dir > 0 ? '\u2191 Ascending' : '\u2193 Descending';
+  const box = $('#results'), focusedSort = document.activeElement?.dataset?.sort;
+  const opener = r => h('button', {type: 'button', class: 'open', 'data-open': r.id}, r.title);
+  const click = r => () => { if (!String(getSelection())) openRecord(r.id); };
+  if (!rows.length) {
+    box.replaceChildren(h('div', {class: 'empty'},
+      h('p', null, total ? 'No ' + ITEMS + ' match your search and filters.' : 'There are no ' + ITEMS + ' yet.'),
+      h('div', {class: 'row'}, total ? h('button', {type: 'button', class: 'btn', onclick: clearFilters}, 'Clear filters') : addButton())));
+  } else if (narrow.matches) {
+    box.replaceChildren(h('ul', {class: 'rcards'}, rows.map(r => h('li', {onclick: click(r)},
+      h('div', {class: 'line'}, h('span', {class: 'nowrap muted'}, r.ref), h('span', {class: 'stage'}, r.stage)),
+      opener(r),
+      h('div', {class: 'line'}, h('span', null, r.contact), dueCell(r)),
+      h('div', {class: 'line muted'}, h('span', null, r.person || 'Not assigned'), nw(showAmount(r.amount)))))));
+  } else {
+    box.replaceChildren(h('div', {class: 'tablewrap'}, h('table', {class: 'list'},
+      h('caption', {class: 'sr'}, cap(ITEMS) + '. Use the column headings to sort.'),
+      h('thead', null, h('tr', null, COLS.map(([k, l]) => {
+        const on = sort.key === k;
+        return h('th', {scope: 'col', class: k === 'amount' && 'amt', 'aria-sort': on && (sort.dir > 0 ? 'ascending' : 'descending')},
+          h('button', {type: 'button', 'data-sort': k, onclick: () => { sort = {key: k, dir: on ? -sort.dir : 1}; updateList(); }},
+            l, h('span', {'aria-hidden': 'true'}, on ? (sort.dir > 0 ? ' \u2191' : ' \u2193') : '')));
+      }))),
+      h('tbody', null, rows.map(r => h('tr', {onclick: click(r)},
+        h('td', null, nw(r.ref)), h('td', null, h('div', {class: 'w1'}, opener(r))), h('td', null, h('div', {class: 'w2'}, r.contact)),
+        h('td', null, h('div', {class: 'w2'}, r.person || h('span', {class: 'muted'}, 'Not assigned'))),
+        h('td', null, h('span', {class: 'stage'}, r.stage)), h('td', null, dueCell(r)), h('td', {class: 'amt'}, nw(showAmount(r.amount)))))))));
+    if (focusedSort) $('[data-sort="' + focusedSort + '"]', box)?.focus();
+  }
+}
+
+/* ---------- Files ---------- */
+function download(name, type, text) {
+  const url = URL.createObjectURL(new Blob([text], {type}));
+  const a = h('a', {href: url, download: name}); document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 30000);
+}
+function csvCell(v) {
+  let s = String(v ?? '');
+  if (/^[=+\-@\t\r]/.test(s)) s = "'" + s;        // stops a spreadsheet running it as a formula
+  return /[",\r\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+}
+function makeCsv(rows) {
+  const lines = [['Reference', 'Title', 'Contact name', 'Contact address', 'Person in charge', 'Stage', 'Due date', 'Overdue', 'Amount', 'Notes']];
+  for (const r of rows) lines.push([r.ref, r.title, r.contact, r.address, r.person, r.stage, r.due, isOverdue(r) ? 'Overdue' : '', r.amount == null ? '' : r.amount.toFixed(2), r.notes]);
+  return '\ufeff' + lines.map(l => l.map(csvCell).join(',')).join('\r\n') + '\r\n';
+}
+function exportCsv() {
+  const rows = shownRecords();
+  download('client-requests-' + today() + '.csv', 'text/csv;charset=utf-8', makeCsv(rows));
+  toast(plural(rows.length, 'row', 'rows') + ' exported.');
+}
+function backUp() {
+  download('northgate-backup-' + today() + '.json', 'application/json', JSON.stringify(pack({savedAt: new Date().toISOString()}), null, 1));
+  toast('Backup file created with ' + plural(state.records.length, 'record', 'records') + '. Check your Downloads folder.');
+}
+
+/* ---------- Record panel ---------- */
+let editing = null;   // {id, before, thenLetter}
+const FORM = ['title', 'contact', 'address', 'person', 'stage', 'due', 'amount', 'notes'];
+const formNow = () => JSON.stringify(FORM.map(k => { const i = $('#r_' + k); return [i.value, i.validity.badInput]; }));
+const isDirty = () => !!editing && formNow() !== editing.before;
+const record = id => state.records.find(r => r.id === id);
+
+function openRecord(id) {
+  const r = id ? record(id) : {title: '', contact: '', address: '', person: '', stage: STAGES[0], due: '', amount: null, notes: ''};
+  if (!r) return;
+  editing = {id, thenLetter: null};
+  const field = (k, label, control, cls) => {
+    const e = {id: 'r_' + k, name: k, 'aria-describedby': 'e_' + k};
+    for (const [a, v] of Object.entries(e)) control.setAttribute(a, v);
+    return h('div', {class: cls}, h('label', {for: 'r_' + k}, label), control, h('p', {class: 'err', id: 'e_' + k}));
+  };
+  const people = [...new Set(state.records.map(x => x.person).filter(Boolean))].sort();
+  fillDialog($('#panel'),
+    h('div', {class: 'dhead'}, h('h2', {id: 'panelTitle', tabindex: '-1'}, id ? [cap(ITEM) + ' ', nw(r.ref)] : 'New ' + ITEM),
+      h('button', {type: 'button', class: 'btn', onclick: leaveRecord}, 'Close')),
+    h('div', {class: 'dbody'},
+      h('form', {id: 'recForm', novalidate: true, autocomplete: 'off', onsubmit: e => { e.preventDefault(); saveRecord(); }},
+        h('p', {class: 'err', id: 'formErr', role: 'alert'}),
+        h('div', {class: 'fgrid'},
+          field('title', 'Title (required)', h('input', {type: 'text', required: true, value: r.title}), 'full'),
+          field('contact', 'Contact name (required)', h('input', {type: 'text', required: true, value: r.contact}), 'full'),
+          field('address', 'Contact address', h('textarea', {rows: 3, value: r.address}), 'full'),
+          field('person', 'Person in charge', h('input', {type: 'text', list: 'people', value: r.person})),
+          field('stage', 'Stage', h('select', {value: r.stage}, STAGES.map(s => h('option', {value: s}, s)))),
+          field('due', 'Due date', h('input', {type: 'date', min: '1900-01-01', max: '9999-12-31', value: r.due})),
+          field('amount', 'Amount (optional)', h('input', {type: 'number', inputmode: 'decimal', min: 0, max: 999999999999, step: '0.01', value: r.amount == null ? '' : String(r.amount)})),
+          field('notes', 'Notes', h('textarea', {rows: 4, value: r.notes}), 'full')),
+        h('datalist', {id: 'people'}, people.map(p => h('option', {value: p})))),
+      id && h('section', {class: 'history', 'aria-labelledby': 'histTitle'}, h('h2', {id: 'histTitle'}, 'History'), h('ol', {id: 'hist'}))),
+    h('div', {class: 'dfoot'},
+      h('button', {type: 'submit', form: 'recForm', class: 'btn main'}, id ? 'Save changes' : 'Add ' + ITEM),
+      id && h('button', {type: 'button', class: 'btn', onclick: () => { if (!isDirty() || saveRecord(true)) openLetter(id); }}, 'Make letter'),
+      id && h('button', {type: 'button', class: 'btn danger push', onclick: deleteRecord}, 'Delete')));
+  if (id) showHistory();
+  editing.before = formNow();
+  openDialog($('#panel'), leaveRecord);
+  (id ? $('#panelTitle') : $('#r_title')).focus();
+}
+function showHistory() {
+  const r = record(editing.id); if (!r) return;
+  const say = e => e.type === 'created' ? 'Created'
+    : e.type === 'stage' ? 'Stage changed from ' + e.from + ' to ' + e.to
+    : e.type === 'due' ? 'Due date changed from ' + (showDay(e.from) || 'no date') + ' to ' + (showDay(e.to) || 'no date')
+    : 'Letter made: ' + e.name;
+  $('#hist').replaceChildren(...r.history.slice().reverse().map(e => h('li', null, h('span', null, say(e)), h('span', {class: 'small muted'}, showTime(e.at)))));
+}
+// stay = keep the panel open afterwards. Returns true when the record was accepted.
+function saveRecord(stay) {
+  const v = {}, errors = {};
+  for (const k of FORM) v[k] = $('#r_' + k).value.trim();
+  if (!v.title) errors.title = 'Enter a title.';
+  if (!v.contact) errors.contact = 'Enter a contact name.';
+  if (!$('#r_due').validity.valid || (v.due && !isDay(v.due))) errors.due = 'Enter a complete, valid date, or clear it.';
+  if (!$('#r_amount').validity.valid) errors.amount = 'Enter a number of 0 or more, with up to 2 decimals.';
+  for (const k of FORM) {
+    $('#e_' + k).textContent = errors[k] || '';
+    if (errors[k]) $('#r_' + k).setAttribute('aria-invalid', 'true'); else $('#r_' + k).removeAttribute('aria-invalid');
+  }
+  const first = FORM.find(k => errors[k]);
+  if (first) { $('#r_' + first).focus(); return false; }
+  v.amount = v.amount === '' ? null : Number(v.amount);
+  const at = new Date().toISOString();
+  let r = editing.id && record(editing.id);
+  if (editing.id && !r) { $('#formErr').textContent = 'This record was deleted in another window, so it cannot be saved. Copy anything you need, then close this panel.'; $('#formErr').scrollIntoView(); return false; }
+  if (r) {
+    if (r.stage !== v.stage) r.history.push({at, type: 'stage', from: r.stage, to: v.stage});
+    if (r.due !== v.due) r.history.push({at, type: 'due', from: r.due, to: v.due});
+    Object.assign(r, v);
+  } else {
+    r = {id: newId(), ref: nextRef(new Date().getFullYear()), ...v, history: [{at, type: 'created'}], sample: false};
+    state.records.push(r);
+  }
+  const ok = save(), isNew = !editing.id, back = editing.thenLetter;
+  editing.before = formNow();
+  refresh();
+  if (ok) toast(r.ref + (isNew ? ' added.' : ' saved.'));
+  if (stay || back) { showHistory(); if (back) { editing.thenLetter = null; openLetter(r.id, back); } }
+  else closeRecord(r.id);
+  return true;
+}
+function closeRecord(id) {
+  editing = null; closeDialog($('#panel'));
+  ((id && $('[data-open="' + id + '"]')) || $('[data-add]') || $('#view h1'))?.focus();
+}
+async function leaveRecord() {
+  if (isDirty() && !await ask({title: 'Leave without saving?', text: 'The changes you made in this panel will be lost.', ok: 'Discard changes', danger: true, cancel: 'Keep editing'})) return;
+  if (editing) closeRecord(editing.id);
+}
+async function deleteRecord() {
+  const r = record(editing.id);
+  if (!r) { closeRecord(); return; }
+  if (!await ask({title: 'Delete ' + r.ref + '?', text: '\u201c' + r.title + '\u201d and its history will be permanently deleted. The reference number will not be used again.', ok: 'Delete', danger: true})) return;
+  state.records = state.records.filter(x => x.id !== r.id);
+  const ok = save(); refresh(); closeRecord();
+  if (ok) toast(r.ref + ' deleted.');
+}
+
+/* ---------- Letters ---------- */
+// field: [label, value from the record, input to fill in]
+const FIELDS = {
+  company: ['Company', () => COMPANY],
+  today: ['Today\u2019s date', () => longDay(today())],
+  reference: ['Reference', r => r.ref],
+  title: ['Title', r => r.title, 'title'],
+  contact: ['Contact name', r => r.contact, 'contact'],
+  address: ['Contact address', r => r.address, 'address'],
+  person_in_charge: ['Person in charge', r => r.person, 'person'],
+  stage: ['Stage', r => r.stage, 'stage'],
+  due_date: ['Due date', r => longDay(r.due), 'due'],
+  amount: ['Amount', r => showAmount(r.amount), 'amount']
+};
+const FIELD_RE = /\{\{\s*([^{}]*?)\s*\}\}/g;
+const hasField = n => Object.hasOwn(FIELDS, n);
+function compose(body, r) {
+  const parts = [], missing = new Set(), unknown = new Set();
+  let last = 0;
+  for (const m of body.matchAll(FIELD_RE)) {
+    parts.push({t: body.slice(last, m.index)}); last = m.index + m[0].length;
+    const n = m[1].toLowerCase();
+    if (!hasField(n)) { unknown.add(m[0]); parts.push({t: m[0], gap: true}); continue; }
+    const v = FIELDS[n][1](r);
+    if (v) parts.push({t: v, keep: n === 'reference' || n === 'amount'});
+    else { missing.add(n); parts.push({t: '[' + FIELDS[n][0] + ' missing]', gap: true}); }
+  }
+  parts.push({t: body.slice(last)});
+  return {parts, missing: [...missing], unknown: [...unknown], text: COMPANY + '\n\n' + parts.map(p => p.t).join('')};
+}
+const letterNodes = c => c.parts.map(p => p.gap ? h('span', {class: 'gap'}, p.t) : p.keep ? nw(p.t) : p.t);
+
+let letter = null;   // {id, tpl, logged, c, ready}
+const pageTitle = document.title;
+
+function openLetter(id, tpl) {
+  letter = {id, tpl: state.templates.some(t => t.id === tpl) ? tpl : state.templates[0]?.id, logged: new Set()};
+  fillDialog($('#letter'),
+    h('div', {class: 'dhead'}, h('h2', {id: 'letterTitle', tabindex: '-1'}, 'Letter for ', nw(record(id).ref)), h('button', {type: 'button', class: 'btn', onclick: closeLetter}, 'Close')),
+    h('div', {class: 'dbody'},
+      h('div', {class: 'ltools'},
+        h('div', {class: 'pick'}, h('label', {for: 'lPick'}, 'Letter template'),
+          h('select', {id: 'lPick', onchange: e => { letter.tpl = e.target.value; drawLetter(); }, value: letter.tpl}, state.templates.map(t => h('option', {value: t.id}, t.name)))),
+        h('div', {id: 'lNote', role: 'status'})),
+      h('div', {id: 'lPaper'})),
+    h('div', {class: 'dfoot'},
+      h('button', {type: 'button', class: 'btn main', id: 'lPrint', onclick: () => { logLetter(); window.print(); }}, 'Print or save as PDF'),
+      h('button', {type: 'button', class: 'btn', id: 'lCopy', onclick: copyLetter}, 'Copy text'),
+      h('p', {class: 'small muted'}, 'Printing or copying adds this letter to the history.')));
+  drawLetter();
+  openDialog($('#letter'), closeLetter);
+  $('#lPick').focus();
+}
+function drawLetter() {
+  const t = state.templates.find(x => x.id === letter.tpl), r = record(letter.id), note = $('#lNote');
+  const c = letter.c = t && r ? compose(t.body, r) : null;
+  letter.ready = !!c && !!t.body.trim() && !c.missing.length && !c.unknown.length;
+  $('#lPrint').disabled = $('#lCopy').disabled = !letter.ready;
+  $('#lPick').disabled = !state.templates.length;
+  note.replaceChildren();
+  if (!letter.ready) {
+    const names = c ? c.missing.map(n => FIELDS[n][0]).join(', ') : '';
+    note.append(h('div', {class: 'note'},
+      !c ? h('p', null, 'There are no letter templates. Add one on the Letters screen.') : null,
+      c && !t.body.trim() ? h('p', null, 'This template is empty. Add its text on the Letters screen.') : null,
+      names ? h('p', null, h('strong', null, 'Missing details: ' + names + '.'), ' Fill them in to turn on printing and copying.') : null,
+      c && c.unknown.length ? h('p', null, h('strong', null, 'Unknown fields: ' + c.unknown.join(', ') + '.'), ' Correct them on the Letters screen.') : null,
+      names ? h('button', {type: 'button', class: 'btn', onclick: fillMissing}, 'Fill in missing details') : null));
+  }
+  $('#lPaper').replaceChildren(...(c ? [h('div', {class: 'paper'}, h('div', {class: 'lh'}, COMPANY), h('div', {class: 'lt'}, letterNodes(c)))] : []));
+  // The separate print copy. The spacer rows repeat, giving every printed page a margin.
+  const body = letter.ready ? [h('div', {class: 'lh'}, COMPANY), h('div', {class: 'lt'}, letterNodes(c))] : ['This letter is not ready to print. Some details are missing.'];
+  const spacer = () => h('tr', null, h('td', {class: 'sp'}));
+  $('#print').replaceChildren(h('table', {role: 'presentation'}, h('thead', null, spacer()), h('tbody', null, h('tr', null, h('td', null, body))), h('tfoot', null, spacer())));
+  document.body.classList.add('letter-mode');
+  if (!$('#pageRule')) document.head.append(h('style', {id: 'pageRule'}, '@page{margin:0}'));
+  document.title = r && t ? r.ref + ' ' + t.name : pageTitle;     // suggested PDF file name
+}
+function endLetter() {
+  letter = null; closeDialog($('#letter'));
+  $('#print').replaceChildren(); document.body.classList.remove('letter-mode'); $('#pageRule')?.remove(); document.title = pageTitle;
+}
+function closeLetter() { endLetter(); $('#panelTitle')?.focus(); }
+function fillMissing() {
+  const first = FIELDS[letter.c.missing[0]][2];
+  editing.thenLetter = letter.tpl;
+  endLetter();
+  $('#r_' + first).focus();
+  toast('Fill in the missing details, then save to return to the letter.');
+}
+function logLetter() {
+  if (!letter || !letter.ready || letter.logged.has(letter.tpl)) return;
+  const r = record(letter.id), t = state.templates.find(x => x.id === letter.tpl);
+  if (!r || !t) return;
+  letter.logged.add(letter.tpl);
+  r.history.push({at: new Date().toISOString(), type: 'letter', name: t.name});
+  save(); showHistory();
+}
+addEventListener('beforeprint', logLetter);     // also covers Ctrl+P
+async function copyLetter() {
+  const text = letter.c.text;
+  let ok = false;
+  try { await navigator.clipboard.writeText(text); ok = true; }
+  catch (e) {
+    const ta = h('textarea', {'aria-label': 'Letter text', value: text}); $('#letter').append(ta); ta.select();
+    try { ok = document.execCommand('copy'); } catch (e2) { ok = false; }
+    ta.remove(); $('#lCopy')?.focus();
+  }
+  if (ok) { logLetter(); if (!saveFailed) toast('Letter text copied.'); }
+  else toast('The browser blocked copying. Select the letter text and press Ctrl+C.');
+}
+
+/* ---------- Letters screen ---------- */
+let tplId = null;
+function viewLetters() {
+  const t = state.templates.find(x => x.id === tplId) || state.templates[0];
+  tplId = t ? t.id : null;
+  const pick = id => { tplId = id; show('letters'); $('.tlist [aria-current]')?.focus(); };
+  const list = h('section', {class: 'box', 'aria-labelledby': 'tplHead'},
+    h('h2', {id: 'tplHead'}, 'Templates'),
+    h('ul', {class: 'tlist'}, state.templates.map(x => h('li', null, h('button', {type: 'button', 'data-tpl': x.id, 'aria-current': x.id === tplId && 'true', onclick: () => pick(x.id)}, x.name)))),
+    h('button', {type: 'button', class: 'btn', onclick: () => {
+      let n = 1, name = 'New template';
+      while (state.templates.some(x => x.name === name)) name = 'New template ' + ++n;
+      const x = {id: newId(), name, body: ''}; state.templates.push(x); save();
+      tplId = x.id; show('letters'); $('#tplName').focus(); $('#tplName').select();
+    }}, 'Add template'));
+  return [h('div', {class: 'head'}, h('div', null, heading('Letters'), h('p', {class: 'muted'}, 'Changes are saved as you type. To make a letter, open a ' + ITEM + ' and choose Make letter.'))),
+    h('div', {class: 'two'}, list, t ? templateEditor(t.id) : h('div', {class: 'empty'}, h('p', null, 'There are no templates. Add one to start.')))];
+}
+function templateEditor(id) {
+  const get = () => state.templates.find(x => x.id === id), t = get();
+  let touched = false;
+  const nameErr = h('p', {class: 'err', id: 'tplNameErr', role: 'alert'}), warn = h('p', {class: 'err', id: 'tplWarn', role: 'status'});
+  const status = h('p', {class: 'small muted', role: 'status'});
+  const commit = () => { status.textContent = save() ? 'Saved' : 'Not saved'; };
+  const check = () => {
+    const bad = [...new Set([...body.value.matchAll(FIELD_RE)].filter(m => !hasField(m[1].toLowerCase())).map(m => m[0]))];
+    warn.textContent = bad.length ? 'Unknown fields: ' + bad.join(', ') + '. Use only the fields listed here.' : '';
+  };
+  const name = h('input', {id: 'tplName', type: 'text', autocomplete: 'off', value: t.name, 'aria-describedby': 'tplNameErr', oninput: () => {
+    const v = name.value.trim(), x = get(); if (!x) return;
+    const problem = !v ? 'Enter a name. The last name is kept until you do.' : state.templates.some(y => y.id !== id && y.name.toLowerCase() === v.toLowerCase()) ? 'Another template has this name. The last name is kept.' : '';
+    nameErr.textContent = problem;
+    if (problem) { name.setAttribute('aria-invalid', 'true'); status.textContent = ''; return; }
+    name.removeAttribute('aria-invalid');
+    x.name = v; $('[data-tpl="' + id + '"]').textContent = v; commit();
+  }});
+  const body = h('textarea', {id: 'tplBody', value: t.body, 'aria-describedby': 'tplWarn', onfocus: () => { touched = true; }, oninput: () => {
+    const x = get(); if (!x) return; x.body = body.value; check(); commit();
+  }});
+  const insert = f => {
+    const s = touched ? body.selectionStart : body.value.length, e = touched ? body.selectionEnd : s;
+    body.setRangeText('{{' + f + '}}', s, e, 'end'); body.focus(); body.dispatchEvent(new Event('input'));
+  };
+  check();
+  return h('section', {class: 'box stack', 'aria-label': 'Edit template'},
+    h('div', null, h('label', {for: 'tplName'}, 'Template name'), name, nameErr),
+    h('div', null, h('p', {class: 'label', id: 'fieldsLabel'}, 'Click a field to insert it at the cursor'),
+      h('div', {class: 'fields', role: 'group', 'aria-labelledby': 'fieldsLabel'}, Object.keys(FIELDS).map(f => h('button', {type: 'button', class: 'chip', title: FIELDS[f][0], onclick: () => insert(f)}, '{{' + f + '}}')))),
+    h('div', null, h('label', {for: 'tplBody'}, 'Letter text'), body, warn),
+    h('div', {class: 'row'}, h('button', {type: 'button', class: 'btn danger', onclick: async () => {
+      const x = get(); if (!x) return;
+      if (!await ask({title: 'Delete this template?', text: '\u201c' + x.name + '\u201d will be permanently deleted.', ok: 'Delete', danger: true})) return;
+      state.templates = state.templates.filter(y => y.id !== id); tplId = null;
+      const ok = save(); show('letters', true); if (ok) toast('Template deleted.');
+    }}, 'Delete template'), status));
+}
+
+/* ---------- Settings ---------- */
+function viewSettings() {
+  const err = h('p', {class: 'err', id: 'restoreErr', role: 'alert'}), samples = state.records.filter(r => r.sample).length;
+  return [h('div', {class: 'head'}, heading('Settings')), h('div', {class: 'set'},
+    h('p', {class: 'note'}, 'Records are saved in this browser on this device only. Back up often. Anyone who uses this browser can see them.'),
+    h('section', {class: 'box'}, h('h2', null, 'Back up'),
+      h('p', null, 'Download one file with all ' + plural(state.records.length, 'record', 'records') + ', their history and your letter templates.'),
+      h('button', {type: 'button', class: 'btn main', onclick: backUp}, 'Back up')),
+    h('section', {class: 'box'}, h('h2', null, 'Restore'),
+      h('p', null, 'The file is checked first. Nothing changes until you confirm.'),
+      h('div', null, h('label', {for: 'restoreFile'}, 'Choose a backup file'),
+        h('input', {id: 'restoreFile', type: 'file', accept: '.json,application/json', 'aria-describedby': 'restoreErr', onchange: e => {
+          const f = e.target.files[0]; if (f) restore(f, err); e.target.value = '';
+        }})), err),
+    h('section', {class: 'box'}, h('h2', null, 'Sample data'),
+      h('p', null, samples ? plural(samples, 'made-up record is', 'made-up records are') + ' still here. Your own records and letter templates are not affected.' : 'The sample data has been cleared.'),
+      h('button', {type: 'button', class: 'btn', disabled: !samples, onclick: clearSamples}, 'Clear sample data')))];
+}
+async function restore(file, err) {
+  err.textContent = '';
+  let d, savedAt = '';
+  try {
+    let json;
+    try { json = JSON.parse((await file.text()).replace(/^\ufeff/, '')); } catch (e) { throw new Error('it is not a readable JSON file'); }
+    d = checkData(json);
+    if (typeof json.savedAt === 'string' && !isNaN(Date.parse(json.savedAt))) savedAt = ', saved ' + showTime(json.savedAt);
+  } catch (e) { err.textContent = 'This file cannot be restored: ' + e.message + '. Your records have not changed.'; return; }
+  if (!await ask({title: 'Replace everything with this backup?',
+    text: 'The backup holds ' + plural(d.records.length, 'record', 'records') + ' and ' + plural(d.templates.length, 'letter template', 'letter templates') + savedAt + '.\n\nIt will replace the ' + plural(state.records.length, 'record', 'records') + ' and all letter templates you have now. This cannot be undone.',
+    ok: 'Replace with backup', danger: true})) return;
+  for (const [y, n] of Object.entries(state.counters)) d.counters[y] = Math.max(d.counters[y] || 0, n);
+  state = d; filter = {...NO_FILTER}; tplId = null;
+  if (!saveFailed) hideAlert();
+  const ok = save(); show('settings', true);
+  if (ok) toast(plural(d.records.length, 'record', 'records') + ' restored.');
+}
+async function clearSamples() {
+  const n = state.records.filter(r => r.sample).length;
+  if (!await ask({title: 'Clear sample data?', text: plural(n, 'sample record', 'sample records') + ' will be permanently deleted, including any you have edited. Records you added stay.', ok: 'Clear sample data', danger: true})) return;
+  state.records = state.records.filter(r => !r.sample);
+  const ok = save(); show('settings', true); if (ok) toast('Sample data cleared.');
+}
+
+/* ---------- Start ---------- */
+// The same tracker open in another window: pick up its changes so neither overwrites the other.
+addEventListener('storage', e => {
+  if (e.key !== KEY || !e.newValue || saveFailed) return;
+  try { state = checkData(JSON.parse(e.newValue)); } catch (x) { return; }
+  $('#sampleTag').hidden = !state.records.some(r => r.sample);
+  if (view === 'letters') { if (!$('#view').contains(document.activeElement) || !state.templates.some(t => t.id === tplId)) show(view); }
+  else refresh();
+});
+// After midnight, "today" moves on by itself.
+let lastDay = today();
+const dayCheck = () => { if (today() !== lastDay) { lastDay = today(); refresh(); } };
+setInterval(dayCheck, 60000);
+document.addEventListener('visibilitychange', dayCheck);
+addEventListener('beforeunload', e => { if (saveFailed || isDirty()) { e.preventDefault(); e.returnValue = ''; } });
+
+$('#company').textContent = COMPANY;
+load();
+show(location.hash.slice(1));
+</script>
+</body>
+</html>
